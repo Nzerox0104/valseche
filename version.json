@@ -1,0 +1,68 @@
+{
+    "version":  "0.1.0",
+    "date":  "2026-12-30",
+    "notes":  [
+                  "Première version jouable",
+                  "Village de Valsèche à explorer et bâtiments à fouiller",
+                  "Faim, soif, froid et blessures",
+                  "Quatre armes et cinq types d\u0027infectés",
+                  "Évacuation en hélicoptère"
+              ],
+    "fichiers":  [
+                     {
+                         "chemin":  "css/survie.css",
+                         "taille":  12638,
+                         "sha256":  "c419ac50222bf2b57df7f1477877b183edd55551a442cbb143c640e0c0802aae"
+                     },
+                     {
+                         "chemin":  "index.html",
+                         "taille":  7572,
+                         "sha256":  "db84eaab070e7bccdb8bf7c660540a6973514fe07be1a6d8304ff14e00c8748b"
+                     },
+                     {
+                         "chemin":  "js/armes.js",
+                         "taille":  93647,
+                         "sha256":  "51a78ee92f31a23c25f923894725002a4ff4d262c50b37e5079750e8fccb63d7"
+                     },
+                     {
+                         "chemin":  "js/base.js",
+                         "taille":  4673,
+                         "sha256":  "89f66aca3ee01f6176d7678c93a14afee5a13de4d5ae7dfdeae34d596ba5e075"
+                     },
+                     {
+                         "chemin":  "js/effets.js",
+                         "taille":  23132,
+                         "sha256":  "3b467f32cfc2a66da70c36fb3b73c3f71a5e1df8592989ce6cfba3853520e688"
+                     },
+                     {
+                         "chemin":  "js/jeu.js",
+                         "taille":  27344,
+                         "sha256":  "a33c70b64cdf35cfb472f6f1c166d7141edd1ef967f0e3d15b406e46eb293bfc"
+                     },
+                     {
+                         "chemin":  "js/monde.js",
+                         "taille":  231852,
+                         "sha256":  "65c55d30b2f7cc0486a3615c729153dbc4b29f9b303d5f984fdde34bf6290303"
+                     },
+                     {
+                         "chemin":  "js/sons.js",
+                         "taille":  54564,
+                         "sha256":  "78a894c480fb9eaa48c7f2313093e72ad4559d7d5aa7abad3857a0ecb42ca3d0"
+                     },
+                     {
+                         "chemin":  "js/survie.js",
+                         "taille":  102837,
+                         "sha256":  "b36d759eec8705be937739cf949495e8b22dfa64dc6dbc486c0eb8d6bb01888b"
+                     },
+                     {
+                         "chemin":  "js/textures.js",
+                         "taille":  12011,
+                         "sha256":  "c5cbec2a606d9db80aef0ba0beba6274be5e1b43d74843746e6170b8f4546d9d"
+                     },
+                     {
+                         "chemin":  "js/zombies.js",
+                         "taille":  81923,
+                         "sha256":  "f1ddf0b562bfee12b686813d56df8ce734dc43b6822fc4b9dcc88e48cb08785f"
+                     }
+                 ]
+}

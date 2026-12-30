@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Valsèche</title>
+<meta name="claude:search" content="Jeu de survie zombie en 3D à la première personne, en français. On explore un village abandonné et ses environs, on gère la faim et la soif, on fouille les maisons, on tire au pistolet, au fusil à pompe ou au fusil d'assaut, et on répare une radio pour être évacué. FPS de survie réaliste, avec cycle jour et nuit.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/survie.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#14181a;color:#f3f1ea;font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow:hidden;color-scheme:dark;user-select:none}
+canvas#vue{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.couche{position:fixed;inset:0}
+
+/* effets plein écran */
+#vignette{pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.5) 100%)}
+#sang{pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(120,8,4,.75) 100%)}
+#noir{pointer-events:none;background:#000;opacity:0;transition:opacity 1.6s}
+
+/* affichage en jeu */
+#hud{pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#viseur{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 2px #000}
+#boussole{position:absolute;top:14px;left:50%;width:min(520px,70vw);height:44px;margin-left:calc(min(520px,70vw)/-2)}
+#heure{position:absolute;top:14px;left:20px;font-weight:600;font-size:17px;line-height:1.3}
+#heure small{display:block;font-weight:400;font-size:14px;opacity:.85;max-width:240px}
+#invite{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-weight:600;font-size:17px;white-space:nowrap}
+kbd{font:600 14px Overpass,sans-serif;background:#f3f1ea;color:#14181a;border-radius:4px;padding:3px 8px 1px;margin-right:7px;text-shadow:none}
+#infos{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:min(560px,90vw);text-align:center;font-weight:600;font-size:18px}
+#infos p{margin:0 0 4px;animation:info 4.5s forwards}
+@keyframes info{0%{opacity:0}6%,75%{opacity:1}to{opacity:0}}
+
+/* menus */
+.menu{display:grid;place-items:center start;padding:24px clamp(20px,7vw,110px);overflow:auto;background:linear-gradient(90deg,rgba(12,16,18,.88),rgba(12,16,18,.45) 55%,transparent)}
+.menu>div{width:min(460px,100%)}
+.panneau{position:relative;display:inline-block;background:#f6f5f0;color:#17191a;border:9px solid #c3202b;border-radius:14px;padding:17px 30px 9px;margin:0 0 20px;font-size:clamp(38px,6vw,52px);font-weight:800;line-height:1.05;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 2px #fff}
+.panneau.raye::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 5px),#c3202b calc(50% - 5px),#c3202b calc(50% + 5px),transparent calc(50% + 5px))}
+.menu p{margin:0 0 18px;max-width:44ch;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.boutons{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.boutons button{min-height:50px;padding:6px 26px 2px;font-weight:800;font-size:18px;border-radius:7px;border:2px solid #f6f5f0;background:rgba(12,16,18,.55)}
+.boutons button.fort{background:#c3202b;border-color:#c3202b}
+.boutons button:hover{filter:brightness(1.18)}
+.touches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px;margin:0 0 20px;font-size:15px}
+.touches span{display:flex;align-items:center}
+.touches kbd{flex:none}
+.reglage{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;align-items:center;font-size:15px;max-width:380px}
+.reglage input{width:100%;height:30px;accent-color:#c3202b}
+.reglage .choix{display:flex;gap:8px}
+.reglage .choix button{flex:1;min-height:40px;border-radius:6px;border:1px solid #a9aaa5;background:rgba(12,16,18,.55);padding-top:4px}
+.reglage .choix button[aria-pressed=true]{background:#f6f5f0;color:#17191a;border-color:#f6f5f0;font-weight:800}
+#charge{margin-bottom:22px;max-width:380px}
+#charge div{height:8px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+#charge b{display:block;height:100%;width:2%;background:#c3202b}
+#charge p{margin:8px 0 0;font-size:15px}
+#carte{display:grid;place-items:center;background:rgba(8,10,11,.72)}
+#carte canvas{width:min(82vh,92vw);height:min(82vh,92vw);border-radius:6px;box-shadow:0 10px 40px #000}
+.bilan{display:flex;gap:30px;margin:0 0 22px}
+.bilan div{font-size:15px}
+.bilan b{display:block;font-size:36px;line-height:1.1;font-weight:800}
+@media(max-width:620px){.touches{grid-template-columns:1fr}.menu{background:rgba(12,16,18,.72)}}
+@media(prefers-reduced-motion:reduce){#noir{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="vue"></canvas>
+<div class="couche" id="vignette"></div>
+<div class="couche" id="sang"></div>
+
+<div class="couche" id="hud" hidden>
+  <canvas id="boussole" width="1040" height="88"></canvas>
+  <div id="heure"><span id="h-txt"></span><small id="objectif"></small></div>
+  <div id="viseur"></div>
+  <div id="infos"></div>
+  <div id="invite" hidden></div>
+</div>
+
+<div id="survie" hidden></div>
+<div class="couche" id="carte" hidden><canvas width="900" height="900"></canvas></div>
+<div class="couche" id="noir"></div>
+
+<div class="couche menu" id="m-accueil"><div>
+  <h1 class="panneau raye">Valsèche</h1>
+  <p>Le village est tombé, et l'eau ne coule plus aux robinets. Fouille les maisons, bois, mange, défends-toi. Retrouve les quatre pièces de la radio pour appeler l'hélicoptère.</p>
+  <div id="charge"><div><b></b></div><p>Chargement du moteur 3D</p></div>
+  <div class="boutons" id="b-accueil" hidden><button class="fort" id="b-jouer">Nouvelle partie</button><button id="b-reprendre" hidden>Continuer</button></div>
+  <div class="touches" id="touches"></div>
+  <div class="reglage" id="reglages">
+    <label for="r-sens">Souris</label><input id="r-sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+    <label for="r-son">Volume</label><input id="r-son" type="range" min="0" max="1" step="0.05" value="0.7">
+    <span>Graphismes</span><div class="choix"><button id="r-bas" aria-pressed="false">Fluide</button><button id="r-haut" aria-pressed="true">Beau</button></div>
+  </div>
+</div></div>
+
+<div class="couche menu" id="m-pause" hidden><div>
+  <h2 class="panneau">Pause</h2>
+  <p id="p-obj"></p>
+  <div class="boutons"><button class="fort" id="b-suite">Reprendre</button><button id="b-quitter">Menu principal</button></div>
+  <div id="p-regl"></div>
+</div></div>
+
+<div class="couche menu" id="m-fin" hidden><div>
+  <h2 class="panneau" id="f-titre"></h2>
+  <p id="f-texte"></p>
+  <div class="bilan" id="f-bilan"></div>
+  <div class="boutons"><button class="fort" id="b-rejouer">Rejouer</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/monde.js"></script>
+<script src="js/effets.js"></script>
+<script src="js/armes.js"></script>
+<script src="js/zombies.js"></script>
+<script src="js/survie.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/jeu.js"></script>
+</body>
+</html>
